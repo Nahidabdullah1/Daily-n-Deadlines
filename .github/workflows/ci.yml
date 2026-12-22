@@ -1,0 +1,48 @@
+name: CI
+
+# Fast checks on every push/PR: web bundle builds, TypeScript is clean,
+# and the lib/storage/Drive-merge logic passes its proof tests. The
+# Android/Windows workflows run the same checks before their (slower)
+# native builds.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: packaging
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packaging/package-lock.json
+
+      - name: Install packaging dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build web bundle
+        run: npm run build:web
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests (lib, storage, Drive merge)
+        run: npm test

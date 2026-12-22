@@ -1,0 +1,46 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "app": {
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://openidconnect.googleapis.com https://accounts.google.com; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; object-src 'none'; base-uri 'self'"
+    },
+    "windows": [
+      {
+        "fullscreen": false,
+        "height": 760,
+        "minHeight": 600,
+        "minWidth": 380,
+        "resizable": true,
+        "title": "Daily & Deadlines",
+        "width": 1100
+      }
+    ],
+    "withGlobalTauri": true
+  },
+  "build": {
+    "beforeBuildCommand": "npm run build:web",
+    "beforeDevCommand": "npm run build:web",
+    "frontendDist": "../dist-web"
+  },
+  "bundle": {
+    "active": true,
+    "category": "Productivity",
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "longDescription": "Daily & Deadlines keeps Today, Deadlines, Habits and Stats in one calm store. Unfinished tasks carry over by themselves, labelled with their original date. Optional Google Drive sync keeps laptop and phone merged through one visible file, Focus/focus-data.json.",
+    "shortDescription": "Today, Deadlines, Habits and Stats — with Google Drive sync.",
+    "targets": [
+      "nsis"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "identifier": "com.nahid.focus",
+  "productName": "Daily & Deadlines",
+  "version": "1.0.0"
+}

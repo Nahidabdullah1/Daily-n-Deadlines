@@ -1,0 +1,24 @@
+{
+  "background_color": "#FAFAFA",
+  "description": "Today, Deadlines, Habits and Stats — unfinished tasks carry over by themselves, labelled with their original date.",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "focus-today-deadlines",
+  "name": "Focus — Today & Deadlines",
+  "orientation": "portrait-primary",
+  "scope": ".",
+  "short_name": "Focus",
+  "start_url": ".",
+  "theme_color": "#191919",
+  "categories": [
+    "productivity",
+    "utilities"
+  ]
+}
