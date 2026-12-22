@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@capacitor/android": "^8.5.2",
+    "@capacitor/android": "^9.2.0",
     "@capacitor/core": "^8.5.2",
     "@capawesome/capacitor-google-sign-in": "0.1.4",
     "@tanstack/react-query": "^5.100.10",
