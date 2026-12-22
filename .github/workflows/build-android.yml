@@ -1,0 +1,153 @@
+name: Build Android APK
+
+# Free GitHub Actions build of the Daily & Deadlines APK (Capacitor shell
+# around the same client/ code as the web app). Run it from the Actions
+# tab ("Run workflow") or by pushing to main. The APK lands in the run's
+# Artifacts. See packaging/README.md + packaging/GOOGLE_CLOUD_SETUP.md.
+#
+# Signing:
+#   * Default: debug-signed APK — installs on your own phone today.
+#     IMPORTANT: Google sign-in checks the signing SHA-1, so the keystore
+#     must stay the same across builds. Generate one locally ONCE and save
+#     it as the DEBUG_KEYSTORE_BASE64 repo secret (steps in
+#     packaging/README.md). The keystore is NEVER uploaded as an artifact:
+#     this repo is public and artifact downloads would leak the signing
+#     identity. Without the secret, each run generates a throwaway
+#     keystore (new SHA-1 every time) and prints a warning.
+#   * Release: set KEYSTORE_BASE64 + KEYSTORE_PASSWORD + KEY_ALIAS +
+#     KEY_PASSWORD secrets to get a signed release APK + AAB instead.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - "packaging/**"
+      - ".github/workflows/build-android.yml"
+      - "!**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: packaging
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packaging/package-lock.json
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: android-actions/setup-android@v4
+
+      - name: Install packaging dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck + merge tests
+        run: |
+          npm run build:web
+          npm run typecheck
+          npm test
+
+      - name: Add Android project (generated, not committed)
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: Generate icons from the approved logo
+        run: |
+          node scripts/make-icons.mjs
+          npx capacitor-assets generate --android \
+            --iconBackgroundColor '#101318' --iconBackgroundColorDark '#101318' \
+            --splashBackgroundColor '#101318' --splashBackgroundColorDark '#101318'
+
+      - name: Prepare signing keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          umask 077
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            if [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+              echo "::error::KEYSTORE_BASE64 is set but KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD is missing."
+              exit 1
+            fi
+            echo "$KEYSTORE_BASE64" | base64 -d > "$PWD/release.keystore"
+            echo "FOCUS_KEYSTORE_PATH=$PWD/release.keystore" >> "$GITHUB_ENV"
+            echo "Release signing keystore restored from secret."
+            echo "### Signing certificate SHA-1 (register this in Google Cloud Console)" >> "$GITHUB_STEP_SUMMARY"
+            keytool -list -v -keystore "$PWD/release.keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+              | grep "SHA1:" >> "$GITHUB_STEP_SUMMARY" || true
+          elif [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+            echo "Debug keystore restored from secret (stable SHA-1)."
+            echo "### Signing certificate SHA-1 (register this in Google Cloud Console)" >> "$GITHUB_STEP_SUMMARY"
+            keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+              | grep "SHA1:" >> "$GITHUB_STEP_SUMMARY" || true
+          else
+            keytool -genkeypair -v -keystore ~/.android/debug.keystore \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+            echo "::warning::No DEBUG_KEYSTORE_BASE64 secret — this build uses a throwaway keystore, so its SHA-1 differs from other builds and Google sign-in will not stay registered. Generate a keystore locally once and save it as the secret (packaging/README.md)."
+            echo "### Signing certificate SHA-1 (throwaway — set DEBUG_KEYSTORE_BASE64 for a stable one)" >> "$GITHUB_STEP_SUMMARY"
+            keytool -list -v -keystore ~/.android/debug.keystore -storepass android -alias androiddebugkey \
+              | grep "SHA1:" >> "$GITHUB_STEP_SUMMARY" || true
+          fi
+
+      - name: Patch Android project (permissions, version, signing)
+        env:
+          FOCUS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          FOCUS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          FOCUS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          FOCUS_VERSION_CODE: ${{ github.run_number }}
+          FOCUS_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: node scripts/patch-android.mjs
+
+      - name: Build APK
+        working-directory: packaging/android
+        env:
+          # Gradle evaluates System.getenv(...) at build time, so the
+          # signing secrets must be present in THIS step too.
+          FOCUS_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          FOCUS_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          FOCUS_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -n "$FOCUS_KEYSTORE_PATH" ]; then
+            ./gradlew assembleRelease bundleRelease
+          else
+            ./gradlew assembleDebug
+          fi
+
+      - name: Upload APK / AAB
+        uses: actions/upload-artifact@v7
+        with:
+          name: daily-deadlines-android-${{ github.run_number }}
+          path: |
+            packaging/android/app/build/outputs/apk/**/*.apk
+            packaging/android/app/build/outputs/bundle/**/*.aab
+          if-no-files-found: error
+          retention-days: 30

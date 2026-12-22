@@ -1,0 +1,536 @@
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+}
+
+/* Calm Notion canvas: soft #FAFAFA with white surfaces (never harsh pure
+   white everywhere), whisper-thin dividers, muted semantic colours. Dark is
+   the sidebar toggle, not the OS setting, so the app looks the same on
+   phone and laptop. */
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --sidebar: #f4f4f2;
+  --inset: #f0f0ee;
+  --hover: rgba(0, 0, 0, 0.04);
+  --hover-strong: rgba(0, 0, 0, 0.07);
+  --text: #37352f;
+  --dim: #6f6d68;
+  --faint: #76746e;
+  --border: rgba(0, 0, 0, 0.08);
+  --hairline: rgba(0, 0, 0, 0.06);
+  --divider: rgba(0, 0, 0, 0.045);
+  --track: rgba(0, 0, 0, 0.08);
+  --glass: #fafafa;
+  --glass-solid: #ffffff;
+  --segment: transparent;
+  --segment-active: rgba(0, 0, 0, 0.07);
+  --blue: #2563eb;
+  --green: #3f735c;
+  --red: #b91c1c;
+  --amber: #b45309;
+  --deadline-fg: #b45309;
+  --deadline-bg: #fef3c7;
+  --target-fg: #b91c1c;
+  --target-bg: #fef2f2;
+  --done-fg: #3f735c;
+  --done-bg: #eaf3ee;
+  --accent: #2563eb;
+  --habit: #2e7d52;
+  --habit-bright: #16a34a;
+  --habit-missed: #fde8e8;
+  --habit-tint: rgba(46, 125, 82, 0.08);
+  --habit-border: rgba(46, 125, 82, 0.12);
+  --habit-track: rgba(46, 125, 82, 0.12);
+  --on-habit: #ffffff;
+  /* Borderless task rows (Things 3 × Linear): no divider lines, just a
+     soft rounded wash on hover/focus. Ice-blue is the Blue system's tint
+     (progress capsule, nested pill, thread line) — green stays Habits,
+     amber stays Deadlines. */
+  --row-hover: #f4f5f7;
+  --ice-bg: #f5f8ff;
+  --ice-border: rgba(37, 99, 235, 0.08);
+  --ice-track: rgba(37, 99, 235, 0.1);
+  --blue-fg: #2563eb;
+  --blue-bg: #eff6ff;
+  --slate-fg: #64748b;
+  --slate-bg: #f1f5f9;
+  --thread-blue: rgba(37, 99, 235, 0.18);
+  --thread-amber: rgba(180, 83, 9, 0.2);
+  --on-accent: #ffffff;
+  /* Text/check on a solid --blue (or amber/green) fill. */
+  --on-blue: #ffffff;
+  --radius: 8px;
+  --pop-shadow: 0 0 0 1px rgba(15, 15, 15, 0.06), 0 4px 16px rgba(15, 15, 15, 0.12);
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--inset);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--accent);
+  --spring: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.app-shell[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #191919;
+  --surface: #202020;
+  --sidebar: #202020;
+  --inset: #262626;
+  --hover: rgba(255, 255, 255, 0.045);
+  --hover-strong: rgba(255, 255, 255, 0.08);
+  --text: rgba(255, 255, 255, 0.9);
+  --dim: #9b9b9b;
+  --faint: #8a8a8a;
+  --border: rgba(255, 255, 255, 0.09);
+  --hairline: rgba(255, 255, 255, 0.07);
+  --divider: rgba(255, 255, 255, 0.055);
+  --track: rgba(255, 255, 255, 0.11);
+  --glass: #191919;
+  --glass-solid: #252525;
+  --segment: transparent;
+  --segment-active: rgba(255, 255, 255, 0.08);
+  --blue: #5b8cc0;
+  --green: #6fa98f;
+  --red: #e08585;
+  --amber: #d9a05b;
+  --deadline-fg: #e3b578;
+  --deadline-bg: rgba(217, 160, 91, 0.16);
+  --target-fg: #eba3a3;
+  --target-bg: rgba(224, 133, 133, 0.14);
+  --done-fg: #8fc0a8;
+  --done-bg: rgba(111, 169, 143, 0.15);
+  --accent: #5b8cc0;
+  --habit: #4caf7d;
+  --habit-bright: #35b06a;
+  --habit-missed: rgba(239, 68, 68, 0.18);
+  --habit-tint: rgba(76, 175, 125, 0.1);
+  --habit-border: rgba(76, 175, 125, 0.2);
+  --habit-track: rgba(76, 175, 125, 0.18);
+  /* Dark green is a light surface — near-black text, never white on it. */
+  --on-habit: #0c2116;
+  --row-hover: #232326;
+  --ice-bg: rgba(59, 130, 246, 0.09);
+  --ice-border: rgba(147, 184, 245, 0.14);
+  --ice-track: rgba(147, 184, 245, 0.16);
+  --blue-fg: #9dbde3;
+  --blue-bg: rgba(59, 130, 246, 0.16);
+  --slate-fg: #a8b3c2;
+  --slate-bg: rgba(148, 163, 184, 0.14);
+  --thread-blue: rgba(147, 184, 245, 0.28);
+  --thread-amber: rgba(217, 160, 91, 0.3);
+  /* Dark --blue is a light surface: white text on it is only ~3.5:1,
+     near-black is ~5.2:1. */
+  --on-blue: #0b1526;
+  --on-accent: #0b1526;
+  --pop-shadow: 0 0 0 1px rgba(15, 15, 15, 0.25), 0 4px 16px rgba(15, 15, 15, 0.35);
+}
+
+.app-shell {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "Plus Jakarta Sans", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+/* Borderless row: no divider line under it, just a soft rounded wash on
+   hover or while something inside it is focused (keyboard / inline edit). */
+.notion-row {
+  transition: background-color 0.15s ease;
+}
+.notion-row:has(:focus-visible) {
+  background: var(--row-hover);
+}
+@media (hover: hover) {
+  .notion-row:hover {
+    background: var(--row-hover);
+  }
+  .hover-wash:hover {
+    background: var(--hover);
+  }
+}
+.hover-wash {
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+/* The ⋯ at the right of a row stays whisper-quiet until you are actually
+   on that row, so a list is never a column of dots. Still a full tap
+   target on touch, and fully clear when focused or its menu is open. */
+.quiet-dots {
+  opacity: 0.35;
+  transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.quiet-dots:focus-visible,
+.quiet-dots[aria-expanded="true"] {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .notion-row:hover .quiet-dots,
+  .quiet-dots:hover {
+    opacity: 1;
+  }
+}
+
+/* Today's ice-blue progress capsule — the Blue system's one tinted
+   surface, with a 6px rounded bar. Habits keep sage, Deadlines amber. */
+.today-capsule {
+  background: var(--ice-bg);
+  border: 1px solid var(--ice-border);
+}
+.today-capsule-track {
+  background: var(--ice-track);
+}
+.today-capsule-fill {
+  background: linear-gradient(90deg, #2563eb, #3b82f6);
+}
+
+/* The one raised surface left: small ⋯ / calendar popovers. */
+.popover {
+  background: var(--glass-solid);
+  border-radius: 10px;
+  box-shadow: var(--pop-shadow);
+  animation: calendar-pop-in 0.18s var(--spring);
+}
+
+/* Borderless inline editing — the text IS the input. */
+.inline-input {
+  background: transparent;
+  border: 0;
+  outline: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  resize: none;
+  overflow: hidden;
+  caret-color: var(--blue);
+}
+.inline-input::placeholder {
+  color: var(--faint);
+}
+.inline-input:focus,
+.inline-input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+/* iOS zooms the page when a focused input is under 16px. Every title /
+   description editor is at least 16px on a phone / coarse pointer; the
+   calm smaller sizes return on desktop. */
+@media (max-width: 640px), (pointer: coarse) {
+  .app-shell input,
+  .app-shell textarea {
+    font-size: 16px;
+  }
+}
+
+.glass {
+  background: var(--glass);
+}
+.glass-solid {
+  background: var(--glass-solid);
+}
+
+/* Statistics panels only — todos are flat rows, never cards. */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* Notion's small square checkbox with a stroke-drawn checkmark. */
+.check-circle {
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.18s var(--spring);
+}
+.check-circle:active {
+  transform: scale(0.85);
+}
+.check-mark {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.18s var(--spring) 0.03s;
+}
+.check-circle.done .check-mark {
+  stroke-dashoffset: 0;
+}
+
+.todo-title {
+  transition: color 0.18s ease, opacity 0.18s ease;
+  overflow-wrap: anywhere;
+}
+/* Done is calm, not crossed out in anger: soft muted text with a thin,
+   equally soft line, so what is left is what the eye lands on. */
+.todo-title.done {
+  opacity: 0.58;
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  text-decoration-color: currentColor;
+}
+
+/* Sliding segmented-control pill, iOS UISegmentedControl style. */
+.segment-thumb {
+  transition: transform 0.18s var(--spring);
+}
+
+.donut-arc {
+  transition: stroke-dashoffset 0.18s var(--spring);
+}
+.bar-fill {
+  transform-origin: bottom;
+  transition: transform 0.18s var(--spring);
+}
+.progress-fill {
+  transform-origin: left;
+  transition: transform 0.18s var(--spring);
+}
+.ring-arc {
+  transition: stroke-dashoffset 0.18s var(--spring);
+}
+
+.sidebar-panel {
+  transition: transform 0.18s var(--spring);
+}
+.scrim {
+  transition: opacity 0.18s ease;
+}
+.sheet-panel {
+  animation: sheet-up 0.18s var(--spring);
+}
+@keyframes sheet-up {
+  from { transform: translateY(48px); opacity: 0.4; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.view-enter {
+  animation: view-in 0.18s var(--spring);
+}
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.press {
+  transition: transform 0.18s var(--spring), background-color 0.18s ease, color 0.18s ease;
+}
+.press:active {
+  transform: scale(0.96);
+}
+
+/* Calendar picker: bottom sheet on a phone, dropdown popover on desktop. */
+.picker-button {
+  transition: transform 0.18s var(--spring), background-color 0.18s ease;
+}
+@media (hover: hover) {
+  .picker-button:hover {
+    background: var(--hover);
+  }
+}
+.calendar-scrim {
+  animation: calendar-fade-in 0.18s ease;
+}
+.calendar-scrim.closing {
+  animation: calendar-fade-out 0.18s ease-in forwards;
+}
+@keyframes calendar-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes calendar-fade-out {
+  to { opacity: 0; }
+}
+.calendar-pop {
+  animation: calendar-sheet-in 0.18s var(--spring);
+}
+.calendar-pop.closing {
+  animation: calendar-sheet-out 0.18s ease-in forwards;
+}
+@keyframes calendar-sheet-in {
+  from { transform: translateY(36px); opacity: 0.3; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes calendar-sheet-out {
+  to { transform: translateY(28px); opacity: 0; }
+}
+@media (min-width: 640px) {
+  .calendar-pop {
+    transform-origin: top center;
+    animation: calendar-pop-in 0.18s var(--spring);
+  }
+  .calendar-pop.closing {
+    animation: calendar-pop-out 0.18s ease-in forwards;
+  }
+}
+@keyframes calendar-pop-in {
+  from { transform: translateY(-8px) scale(0.965); opacity: 0; }
+  to { transform: translateY(0) scale(1); opacity: 1; }
+}
+@keyframes calendar-pop-out {
+  to { transform: translateY(-6px) scale(0.975); opacity: 0; }
+}
+/* Month changes slide in the direction you tapped. */
+.calendar-grid-in { animation: calendar-fade-in 0.18s ease; }
+.calendar-grid-next { animation: calendar-from-right 0.18s var(--spring); }
+.calendar-grid-prev { animation: calendar-from-left 0.18s var(--spring); }
+@keyframes calendar-from-right {
+  from { transform: translateX(22px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes calendar-from-left {
+  from { transform: translateX(-22px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *, .app-shell *::before, .app-shell *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
+
+/* Double-click / double-tap to edit: manipulation stops the double-tap zoom
+   (and its tap delay) so the second tap lands as an edit, not a zoom. */
+.double-edit {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* State-picker names: hold-to-rename. touch-action:none + non-passive
+   touch listeners (ui.tsx) stop the sheet scroll from pointercancelling
+   the hold on a real phone; no text select or callout mid-hold either. */
+.hold-rename {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  position: relative;
+}
+
+/* Hold progress: fills under the name over the hold duration. */
+.hold-progress {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 3px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  pointer-events: none;
+}
+.hold-progress-fill {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform-origin: left;
+  animation-name: hold-fill;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes hold-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* ⠿ drag handle for slide-reordering state rows. The selector must
+   out-specify `.app-shell button { touch-action: manipulation }` below
+   (0,1,1) — plain `.drag-handle` (0,1,0) lost, the sheet claimed the
+   touch as a scroll, and the drag died on a real phone. Same for
+   hold-rename names. */
+.app-shell button.drag-handle,
+.app-shell button.hold-rename {
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: grab;
+}
+.drag-handle:active { cursor: grabbing; }
+[data-reorder-row] { transition: background-color 0.15s ease; }
+
+/* Habits matrix: sticky names, calm cells. Name column is narrower on a
+   phone so more days fit; the dates scroll under it. */
+.habit-name { width: 138px; }
+@media (min-width: 640px) { .habit-name { width: 204px; } }
+.habit-scroll { scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.habit-cell { transition: background-color 0.15s ease, transform 0.15s var(--spring); }
+.habit-cell:active { transform: scale(0.88); }
+
+/* Habits Today list: the sage twin of Today's ice-blue capsule, and one big
+   44px Done pill per row. Colour and transform only — GPU-cheap, no layout
+   ever moves when a habit is ticked. */
+.habit-capsule {
+  background: var(--habit-tint);
+  border: 1px solid var(--habit-border);
+}
+.habit-done-btn {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s var(--spring);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.habit-done-btn:active { transform: scale(0.96); }
+.habit-done-btn.done .check-mark { stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .habit-done-btn { transition: none; }
+  .habit-done-btn:active { transform: none; }
+}
+
+/* ---- Play Store / Tauri WebView polish ---------------------------------
+   No backdrop-filter anywhere in this app (verified by grep): scrolling
+   surfaces are crisp solid colour, and every animation is transform or
+   opacity only, so Android WebViews composite on the GPU. Safe areas use
+   the tailwind-safe-area utilities (pt-safe / pb-safe / bottom-safe-offset-*)
+   already on the header, sidebar and toasts — correct on Android too,
+   where raw env(safe-area-inset-bottom) reads 0. */
+html, body {
+  overscroll-behavior-y: contain; /* no accidental pull-to-refresh in a WebView */
+  -webkit-tap-highlight-color: transparent;
+}
+.app-shell { touch-action: manipulation; }
+.app-shell button, .app-shell input, .app-shell textarea { touch-action: manipulation; }
+
+/* 44px-class touch targets without inflating the calm visual layout:
+   on a coarse pointer, compact icon controls grow an invisible hit area.
+   Habit grid cells are a true 44x44 already. */
+@media (pointer: coarse) {
+  .tap-expand { position: relative; }
+  .tap-expand::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}

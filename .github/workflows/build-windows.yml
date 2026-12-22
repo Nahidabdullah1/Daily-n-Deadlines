@@ -1,0 +1,81 @@
+name: Build Windows EXE
+
+# Free GitHub Actions build of the Daily & Deadlines Windows app (Tauri
+# shell around the same client/ code as the web app). Run it from the
+# Actions tab ("Run workflow") or by pushing to main. Artifacts: the NSIS
+# installer (Daily & Deadlines_1.0.0_x64-setup.exe) and the portable
+# focus.exe.
+#
+# The EXE is unsigned (code-signing certificates cost money): Windows
+# SmartScreen will warn on first run — "More info" -> "Run anyway".
+# See packaging/README.md + packaging/GOOGLE_CLOUD_SETUP.md.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "client/**"
+      - "packaging/**"
+      - ".github/workflows/build-windows.yml"
+      - "!**/*.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-exe:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: packaging
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: packaging/package-lock.json
+
+      - name: Install Rust (stable)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packaging/src-tauri
+
+      - name: Install packaging dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck + merge tests
+        run: |
+          npm run build:web
+          npm run typecheck
+          npm test
+
+      - name: Generate icons from the approved logo
+        run: node scripts/make-icons.mjs
+
+      # tauri.conf.json's beforeBuildCommand runs build:web again; that is
+      # intentional so `npx tauri build` also works standalone locally.
+      - name: Build Tauri app (NSIS installer + portable EXE)
+        run: npx tauri build
+
+      - name: Upload installer + EXE
+        uses: actions/upload-artifact@v7
+        with:
+          name: daily-deadlines-windows-${{ github.run_number }}
+          path: |
+            packaging/src-tauri/target/release/bundle/nsis/*.exe
+            packaging/src-tauri/target/release/focus.exe
+          if-no-files-found: error
+          retention-days: 30

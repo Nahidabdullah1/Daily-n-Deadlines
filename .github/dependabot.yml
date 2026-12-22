@@ -1,0 +1,22 @@
+# Controlled dependency bumps: Dependabot opens PRs, CI verifies them,
+# nothing auto-merges. Keeps the lockfile fresh without surprise breaks.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /packaging
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: cargo
+    directory: /packaging/src-tauri
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
